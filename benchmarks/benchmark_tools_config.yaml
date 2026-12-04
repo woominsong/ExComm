@@ -1,0 +1,73 @@
+# Benchmark Tool Configuration
+#
+# This file specifies which tools are DISABLED for each benchmark.
+# Tools not listed here are enabled by default.
+#
+# Format:
+#   benchmark_name:
+#     disabled_tools: [list of tool names to disable]
+#     prompt_type: "full" or "limited_tools" (default: full)
+#
+# Available tool names (from cosight/agent/actor/task_actor_agent.py):
+#   - search_wiki_history_url, search_wiki, search_google  (search_toolkit)
+#   - file_saver, file_read, file_str_replace, file_find_in_content  (file_toolkit)
+#   - execute_code  (code_toolkit)
+#   - audio_recognition  (audio_toolkit)
+#   - ask_question_about_image  (image_toolkit)
+#   - ask_question_about_video  (video_toolkit)
+#   - fetch_website_content
+#   - ask_question_by_extract_document_content  (doc_toolkit)
+#   - search_papers, download_arxiv_papers  (arxiv_toolkit)
+#   - download_file
+#   - mark_step  (always enabled - required for execution tracking)
+
+# GAIA: Full access to all tools (no restrictions)
+gaia:
+  disabled_tools: []
+  prompt_type: full
+
+# AIME 2025: Math reasoning only - no web search, files, or media
+aime2025:
+  disabled_tools:
+    # Search toolkit - no web search for math problems
+    - search_wiki_history_url
+    - search_wiki
+    - search_google
+    # File toolkit (except code execution output) - no file I/O
+    - file_saver
+    - file_read
+    - file_str_replace
+    - file_find_in_content
+    # Media toolkits - no audio/image/video
+    - audio_recognition
+    - ask_question_about_image
+    - ask_question_about_video
+    # Web content - no fetching
+    - fetch_website_content
+    # Document toolkit - no document processing
+    - ask_question_by_extract_document_content
+    # Arxiv toolkit - no paper search
+    - search_papers
+    - download_arxiv_papers
+    # File download - no downloading
+    - download_file
+  prompt_type: limited_tools
+
+aime2024:
+  disabled_tools:
+    - search_wiki_history_url
+    - search_wiki
+    - search_google
+    - file_saver
+    - file_read
+    - file_str_replace
+    - file_find_in_content
+    - audio_recognition
+    - ask_question_about_image
+    - ask_question_about_video
+    - fetch_website_content
+    - ask_question_by_extract_document_content
+    - search_papers
+    - download_arxiv_papers
+    - download_file
+  prompt_type: limited_tools

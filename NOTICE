@@ -1,0 +1,10 @@
+ExComm
+
+This product includes software derived from Co-Sight
+(https://github.com/ZTE-AICloud/Co-Sight), Copyright 2025 ZTE Corporation,
+licensed under the Apache License, Version 2.0. The files under cosight/ and the
+files that carry the ZTE Corporation copyright header are derived from Co-Sight and
+have been modified.
+
+The GAIA scorer in benchmarks/scorers.py follows the official GAIA evaluation code
+(https://huggingface.co/spaces/gaia-benchmark/leaderboard).

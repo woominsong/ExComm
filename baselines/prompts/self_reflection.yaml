@@ -1,0 +1,73 @@
+# Self-Refine baseline: review prompt applied after each execution step.
+# Placeholders: {task}, {facts}, {plan}, {completed_steps_summary}
+
+self_reflection:
+  comprehensive_review_prompt: |
+    ## Comprehensive Self-Reflection
+    
+    You are performing a **critical self-reflection** on the execution of the plan.
+    Your goal is to review ALL completed steps to identify any errors that might compromise the final result.
+    
+    <original_task>{task}</original_task>
+    <facts>{facts}</facts>
+    <plan>{plan}</plan>
+    
+    ### Completed Steps & Execution Results
+    {completed_steps_summary}
+    
+    ---
+    
+    ### Your Reflection Task
+    
+    1. **Holistic Review**: Review all completed steps and their results.
+       - **IMPORTANT**: Ignore any steps that have NOT been started yet. Focus ONLY on what has been executed.
+       - **Resolved Errors (Retry/Fix)**:
+         - **Context**: Due to system constraints, executed steps are **NEVER** modified or re-executed in place. Corrective actions **ALWAYS** appear as new, later steps.
+         - **Rule**: If **Step A** failed, check if any **Later Step B** addresses the same goal or fixes the issue. If so, only reflect on Step B and consider Step A as **RESOLVED**.
+         - **Example**: Step 2 failed. Step 5 addresses the same goal. -> Step 2 is RESOLVED, Step 5 needs reflection.
+    2. **Correctness Check**:
+       - Did each completed step achieve its intended goal?
+       - Are the results logically consistent with the facts and prior steps?
+       - Are there any calculation errors, hallucinations, or wrong data usage?
+    3. **Error Identification**:
+       - If ANY error is found in the **completed steps**, identify the **FIRST step** where the error occurred.
+       - **Dependency Rule**: "First" means the root cause. If Step B failed because of Step A, Step A is the first error. Check the `depends_on` relationships in the plan.
+       - Explain **WHY** it is an error and **WHAT** needs to be fixed.
+    
+    ---
+    
+    ### Output Format
+    You MUST provide your response in the following XML format:
+    
+    <analysis>
+    Detailed step-by-step analysis of the completed steps.
+    - Holistic review of the entire execution history.
+    - Identification of any errors (logic, calculation, data usage).
+    - Explanation of why a step is considered valid or invalid.
+    </analysis>
+    
+    <reflection_result>
+    <has_error>true/false</has_error>
+    <first_error_step_index>Integer index of the first error step (or -1 if no error)</first_error_step_index>
+    <explanation>Brief summary of the error and what needs to be fixed. Required if has_error is true.</explanation>
+    </reflection_result>
+    
+    ### Example Output (Error Detected)
+    <analysis>
+    Step 0 and 1 were successful. However, Step 2 failed because...
+    </analysis>
+    <reflection_result>
+    <has_error>true</has_error>
+    <first_error_step_index>2</first_error_step_index>
+    <explanation>Step 2 failed to save the file...</explanation>
+    </reflection_result>
+    
+    ### Example Output (No Error)
+    <analysis>
+    All steps were executed correctly...
+    </analysis>
+    <reflection_result>
+    <has_error>false</has_error>
+    <first_error_step_index>-1</first_error_step_index>
+    <explanation>No errors found.</explanation>
+    </reflection_result>
